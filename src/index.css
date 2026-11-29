@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark Grimoire design tokens (see .kiro/steering/grimoire-design.md) */
+:root {
+  --color-void: #09090e;
+  --color-slate: #12131c;
+  --color-altar: #252738;
+  --color-parchment: #eae4d7;
+  --color-ash: #9a9589;
+  --color-crimson: #e5484d;
+  --color-ember: #f76b15;
+  --color-violet: #8e4ec6;
+  --color-emerald: #30a46c;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-void);
+  color: var(--color-parchment);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cursed nodes pulse softly; the Exorcise ritual flash runs 500ms. */
+@keyframes grimoire-ritual {
+  0% {
+    box-shadow: 0 0 0 0 rgba(48, 164, 108, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 24px 8px rgba(48, 164, 108, 0);
+  }
+}
+
+.ritual-flash {
+  animation: grimoire-ritual 500ms ease-out;
+}
