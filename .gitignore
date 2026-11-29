@@ -1,0 +1,24 @@
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & Secrets (NEVER commit API keys)
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+
+# OS & Editor noise
+desktop.ini
+.DS_Store
+Thumbs.db
+*.log
+
+# Entire local settings
+.entire/settings.local.json
+.entire/logs/
+
+# IMPORTANT: .kiro/ MUST NOT be ignored — it is a required Kiroween Devpost artifact!
