@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Vitest Utils Check on Save",
+  "description": "Runs unit tests for core Grimoire utilities whenever utility modules or test files are edited.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/utils/**/*.ts",
+      "src/**/*.test.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx vitest run"
+  }
+}

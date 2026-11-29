@@ -15,7 +15,10 @@ import { playRitualSound, setRitualSoundMuted } from "./utils/ritualSound";
 const RITUAL_MS = 500;
 
 /** Worker endpoint; override with VITE_WORKER_URL when the Worker is on another origin. */
-const ANALYZE_URL = `${import.meta.env.VITE_WORKER_URL ?? ""}/api/analyze`;
+const RAW_WORKER_URL = (import.meta.env.VITE_WORKER_URL ?? "").trim().replace(/\/+$/, "");
+const ANALYZE_URL = RAW_WORKER_URL.endsWith("/api/analyze")
+  ? RAW_WORKER_URL
+  : `${RAW_WORKER_URL}/api/analyze`;
 const ANALYZE_TIMEOUT_MS = 30_000;
 
 type View = "altar" | "haunted";
