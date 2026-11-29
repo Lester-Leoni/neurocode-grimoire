@@ -1,0 +1,6 @@
+name = "neurocode-grimoire-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Secrets LLM_API_KEY and LLM_API_URL: `wrangler secret put <NAME>`,
+# or worker/.dev.vars locally (gitignored, never committed).
