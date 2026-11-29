@@ -35,7 +35,8 @@ export function HudBar({ vitality, mode, onExport }: HudBarProps) {
         <div className="flex items-baseline gap-2" aria-live="polite">
           <span className="text-sm text-ash">Code Vitality Score</span>
           <span
-            className={`font-grimoire text-3xl font-bold tabular-nums ${vitalityColor}`}
+            key={vitality}
+            className={`vitality-bump font-grimoire text-3xl font-bold tabular-nums ${vitalityColor}`}
             data-testid="vitality-score"
           >
             {vitality}

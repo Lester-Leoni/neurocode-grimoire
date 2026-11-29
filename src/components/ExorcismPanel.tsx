@@ -1,0 +1,158 @@
+import type { Curse, CurseType, GrimoireFile, Severity } from "../types/grimoire";
+
+const TYPE_LABEL: Record<CurseType, string> = {
+  bug: "Bug",
+  vulnerability: "Vulnerability",
+  dead_code: "Dead code",
+  antipattern: "Antipattern",
+};
+
+interface ExorcismPanelProps {
+  /** Selected file on the Haunted Graph, or null when none is selected. */
+  file: GrimoireFile | null;
+  /** Every curse belonging to the selected file, including exorcised ones. */
+  curses: readonly Curse[];
+  /** Id of the curse whose purification ritual is running, if any. */
+  purifyingId: string | null;
+  onExorcise: (curseId: string) => void;
+}
+
+function severityClass(severity: Severity): string {
+  if (severity >= 4) return "text-crimson";
+  if (severity >= 2) return "text-ember";
+  return "text-ash";
+}
+
+/** Shows removed and added lines with a leading sign, one block per side. */
+function DiffBlock({
+  label,
+  code,
+  sign,
+  tone,
+  struck,
+}: {
+  label: string;
+  code: string;
+  sign: "-" | "+";
+  tone: string;
+  struck: boolean;
+}) {
+  const lines = code === "" ? ["(removed)"] : code.split("\n");
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-xs uppercase tracking-wide text-ash">{label}</span>
+      <pre
+        className={`overflow-x-auto rounded border border-altar bg-void p-3 font-mono text-xs leading-relaxed ${tone} ${struck ? "line-through opacity-60" : ""}`}
+      >
+        {lines.map((line, index) => (
+          <div key={index} className="whitespace-pre">
+            <span className="select-none">{sign} </span>
+            {line}
+          </div>
+        ))}
+      </pre>
+    </div>
+  );
+}
+
+/** Curse inspector: lists the selected file's curses with diffs and the Exorcise button. */
+export function ExorcismPanel({
+  file,
+  curses,
+  purifyingId,
+  onExorcise,
+}: ExorcismPanelProps) {
+  if (!file) {
+    return (
+      <aside className="flex flex-col gap-2 p-6">
+        <h2 className="font-grimoire text-xl text-parchment">Exorcism</h2>
+        <p className="text-sm text-ash">
+          Select a file on the Haunted Graph to see its curses.
+        </p>
+      </aside>
+    );
+  }
+
+  const activeCount = curses.filter((curse) => !curse.exorcised).length;
+
+  return (
+    <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto p-6">
+      <div>
+        <h2 className="font-grimoire text-xl text-parchment">Exorcism</h2>
+        <p className="font-mono text-sm text-ash">{file.name}</p>
+        <p className="text-xs text-ash" aria-live="polite">
+          {curses.length === 0
+            ? "No curses in this file."
+            : `${activeCount} active of ${curses.length} curse${curses.length === 1 ? "" : "s"}`}
+        </p>
+      </div>
+
+      <ul className="flex flex-col gap-4">
+        {curses.map((curse) => {
+          const purifying = curse.id === purifyingId;
+          const purified = curse.exorcised === true;
+          const anotherRunning = purifyingId !== null && !purifying;
+
+          return (
+            <li
+              key={curse.id}
+              className={`flex flex-col gap-3 rounded border border-altar bg-slate p-4 ${purifying ? "ritual-flash" : ""} ${purified ? "opacity-60" : ""}`}
+            >
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded border border-violet px-2 py-0.5 uppercase tracking-wide text-violet">
+                  {TYPE_LABEL[curse.type]}
+                </span>
+                <span className={`font-semibold ${severityClass(curse.severity)}`}>
+                  Severity {curse.severity} / 5
+                </span>
+              </div>
+
+              <h3 className="text-base font-semibold text-parchment">
+                {curse.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-ash">
+                {curse.explanation}
+              </p>
+
+              <DiffBlock
+                label="Before"
+                code={curse.patch.before}
+                sign="-"
+                tone="text-crimson"
+                struck={purifying || purified}
+              />
+              <DiffBlock
+                label="After"
+                code={curse.patch.after}
+                sign="+"
+                tone="text-emerald"
+                struck={false}
+              />
+
+              <div className="flex items-center justify-end gap-3">
+                {purified && (
+                  <span className="text-sm font-semibold text-emerald">
+                    Purified
+                  </span>
+                )}
+                {purifying && (
+                  <span className="text-sm text-ash">Purifying...</span>
+                )}
+                {!purified && (
+                  <button
+                    type="button"
+                    onClick={() => onExorcise(curse.id)}
+                    disabled={purifying || anotherRunning}
+                    className="rounded bg-violet px-4 py-2 text-sm font-semibold text-parchment transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Exorcise Curse
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
+  );
+}

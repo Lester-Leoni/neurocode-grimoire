@@ -43,3 +43,38 @@ body {
 .ritual-flash {
   animation: grimoire-ritual 500ms ease-out;
 }
+
+/* Cursed file nodes breathe; --glow is set per node from its worst severity. */
+@keyframes grimoire-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 6px 0 var(--glow);
+  }
+  50% {
+    box-shadow: 0 0 22px 6px var(--glow);
+  }
+}
+
+/* Vitality Score bumps briefly whenever its value changes. */
+@keyframes vitality-bump {
+  0% {
+    transform: scale(1.35);
+    color: var(--color-emerald);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.vitality-bump {
+  display: inline-block;
+  animation: vitality-bump 500ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitality-bump,
+  [style*="grimoire-pulse"],
+  [style*="grimoire-ritual"] {
+    animation: none !important;
+  }
+}

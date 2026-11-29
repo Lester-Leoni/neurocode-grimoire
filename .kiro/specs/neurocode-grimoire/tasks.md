@@ -7,9 +7,9 @@
 - [ ] **T1.4:** Build `src/components/HudBar.tsx` and `src/components/AltarView.tsx` (add/edit/remove files + "Summon Demo Code" + "Analyze Code").
 
 ## Day 2 — Haunted Graph, Exorcism & KILL-GATE (30.11–01.12)
-- [ ] **T2.1:** Implement `src/utils/importParser.ts` (JS/TS `import`/`require` edge builder) and `src/components/HauntedGraph.tsx` with custom pulsing `FileNode`.
-- [ ] **T2.2:** Build `src/components/ExorcismPanel.tsx` (curse cards, before/after diff, "Exorcise Curse" animation + state update).
-- [ ] **T2.3:** Wire full Demo Mode E2E flow in `src/App.tsx`: Altar -> Haunted Graph -> Exorcism -> Vitality 100.
+- [x] **T2.1:** Implement `src/utils/importParser.ts` (JS/TS `import`/`require` edge builder) and `src/components/HauntedGraph.tsx` with custom pulsing `FileNode`.
+- [x] **T2.2:** Build `src/components/ExorcismPanel.tsx` (curse cards, before/after diff, "Exorcise Curse" animation + state update).
+- [x] **T2.3:** Wire full Demo Mode E2E flow in `src/App.tsx`: Altar -> Haunted Graph -> Exorcism -> Vitality 100.
 - [ ] **KILL-GATE (01.12 evening):** Verify full 60-second E2E demo run with zero crashes or manual workarounds.
 
 ## Day 3 — Live Worker, `.kiro/specs` Export & Deploy (02.12)
