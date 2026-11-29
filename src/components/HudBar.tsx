@@ -3,6 +3,9 @@ export type GrimoireMode = "demo" | "live";
 interface HudBarProps {
   vitality: number;
   mode: GrimoireMode;
+  /** Curses that are not yet exorcised. */
+  activeCount: number;
+  onExorciseAll?: () => void;
   onExport?: () => void;
   muted: boolean;
   onToggleMute: () => void;
@@ -14,7 +17,15 @@ const MODE_LABEL: Record<GrimoireMode, string> = {
 };
 
 /** Persistent top bar: Vitality Score, mode badge, and the .kiro/specs export button. */
-export function HudBar({ vitality, mode, onExport, muted, onToggleMute }: HudBarProps) {
+export function HudBar({
+  vitality,
+  mode,
+  activeCount,
+  onExorciseAll,
+  onExport,
+  muted,
+  onToggleMute,
+}: HudBarProps) {
   const vitalityColor =
     vitality >= 100
       ? "text-emerald"
@@ -45,6 +56,15 @@ export function HudBar({ vitality, mode, onExport, muted, onToggleMute }: HudBar
           </span>
           <span className="text-sm text-ash">/ 100</span>
         </div>
+
+        <button
+          type="button"
+          onClick={onExorciseAll}
+          disabled={!onExorciseAll || activeCount === 0}
+          className="rounded border border-crimson px-4 py-2 text-sm font-semibold text-crimson transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Exorcise All{activeCount > 0 ? ` (${activeCount})` : ""}
+        </button>
 
         <button
           type="button"

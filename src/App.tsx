@@ -87,7 +87,8 @@ export default function App() {
   );
   const purifyingFileId =
     curses.find((curse) => curse.id === purifyingId)?.fileId ?? null;
-  const allExorcised = curses.length > 0 && curses.every((curse) => curse.exorcised);
+  const activeCount = curses.filter((curse) => !curse.exorcised).length;
+  const allExorcised = curses.length > 0 && activeCount === 0;
 
   // Complete the ritual after 500ms: mark the curse exorcised, which lowers the
   // file's glow and raises the Vitality Score.
@@ -175,6 +176,12 @@ export default function App() {
     setPurifyingId(curseId);
   };
 
+  const exorciseAll = () => {
+    if (purifyingId !== null || activeCount === 0) return;
+    playRitualSound("exorcise");
+    setCurses((previous) => previous.map((curse) => ({ ...curse, exorcised: true })));
+  };
+
   const backToAltar = () => {
     if (purifyingId !== null) return;
     setView("altar");
@@ -185,6 +192,8 @@ export default function App() {
       <HudBar
         vitality={vitality}
         mode={mode}
+        activeCount={activeCount}
+        onExorciseAll={curses.length > 0 ? exorciseAll : undefined}
         onExport={curses.length > 0 ? exportSpecs : undefined}
         muted={muted}
         onToggleMute={toggleMute}

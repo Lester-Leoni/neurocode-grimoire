@@ -1,11 +1,39 @@
 import JSZip from "jszip";
 import type { Curse, GrimoireFile } from "../types/grimoire";
 import { calculateVitality } from "./vitality";
+import { applyExorcisedPatches } from "./purify";
 
 const SPEC_DIR = ".kiro/specs/resurrection";
+const PURIFIED_DIR = "purified";
 
 function fileName(files: readonly GrimoireFile[], id: string): string {
   return files.find((file) => file.id === id)?.name ?? id;
+}
+
+/**
+ * Maps user-typed file names to unique, safe paths under purified/.
+ * Drops "..", ".", and empty segments so no entry can escape the folder.
+ */
+export function purifiedPaths(files: readonly GrimoireFile[]): Map<string, string> {
+  const used = new Set<string>();
+  const paths = new Map<string, string>();
+  for (const file of files) {
+    const segments = file.name
+      .replace(/\\/g, "/")
+      .split("/")
+      .filter((segment) => segment !== "" && segment !== "." && segment !== "..");
+    const base = segments.length > 0 ? segments.join("/") : "untitled.js";
+    let candidate = `${PURIFIED_DIR}/${base}`;
+    for (let n = 2; used.has(candidate); n++) {
+      const dot = base.lastIndexOf(".");
+      const stem = dot > 0 ? base.slice(0, dot) : base;
+      const ext = dot > 0 ? base.slice(dot) : "";
+      candidate = `${PURIFIED_DIR}/${stem}-${n}${ext}`;
+    }
+    used.add(candidate);
+    paths.set(file.id, candidate);
+  }
+  return paths;
 }
 
 function sortBySeverity(curses: readonly Curse[]): Curse[] {
@@ -83,7 +111,10 @@ export function buildTasks(
   return lines.join("\n") + "\n";
 }
 
-/** Builds the .zip containing .kiro/specs/resurrection/{requirements,design,tasks}.md. */
+/**
+ * Builds the .zip containing .kiro/specs/resurrection/{requirements,design,tasks}.md
+ * and purified/ with every analyzed file, each with its exorcised patches applied.
+ */
 export async function buildSpecZip(
   files: readonly GrimoireFile[],
   curses: readonly Curse[],
@@ -92,6 +123,13 @@ export async function buildSpecZip(
   zip.file(`${SPEC_DIR}/requirements.md`, buildRequirements(files, curses));
   zip.file(`${SPEC_DIR}/design.md`, buildDesign(files, curses));
   zip.file(`${SPEC_DIR}/tasks.md`, buildTasks(files, curses));
+
+  const paths = purifiedPaths(files);
+  for (const file of files) {
+    const ownCurses = curses.filter((curse) => curse.fileId === file.id);
+    const path = paths.get(file.id) ?? `${PURIFIED_DIR}/${file.id}`;
+    zip.file(path, applyExorcisedPatches(file.content, ownCurses));
+  }
   return zip.generateAsync({ type: "blob" });
 }
 

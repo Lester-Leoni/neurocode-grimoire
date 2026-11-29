@@ -15,7 +15,8 @@ export default {
         emerald: "var(--color-emerald)",
       },
       fontFamily: {
-        grimoire: ["Georgia", "'Times New Roman'", "serif"],
+        grimoire: ["Cinzel", "Georgia", "'Times New Roman'", "serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
     },
   },

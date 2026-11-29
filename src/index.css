@@ -22,9 +22,17 @@ body,
   height: 100%;
 }
 
+/* Arcane backdrop: a faint violet grid, a radial glow from the altar, and a sigil ring. */
 body {
   margin: 0;
   background-color: var(--color-void);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(142, 78, 198, 0.14), transparent 60%),
+    radial-gradient(circle at 50% 55%, transparent 0 46%, rgba(142, 78, 198, 0.07) 46.2% 46.6%, transparent 46.8%),
+    linear-gradient(rgba(142, 78, 198, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(142, 78, 198, 0.045) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
   color: var(--color-parchment);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;

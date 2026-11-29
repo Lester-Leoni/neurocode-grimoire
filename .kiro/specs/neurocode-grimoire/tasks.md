@@ -19,7 +19,7 @@
 
 ## Day 4–5 — Costume Polish, Video, Blog & Submit (03–04.12)
 - [x] **T4.1:** Polish Dark Grimoire costume, copy purified code, Resurrected banner, and Web Audio ritual sound.
-- [ ] **T4.4:** Top-10 Upgrade: Grimoire typography (`Cinzel` + `JetBrains Mono`) & arcane background, "Exorcise All" ritual button, `purified/` files inside `.zip` export, Vitest unit tests, and `README.md`.
+- [x] **T4.4:** Top-10 Upgrade: Grimoire typography (`Cinzel` + `JetBrains Mono`) & arcane background, "Exorcise All" ritual button, `purified/` files inside `.zip` export, Vitest unit tests, and `README.md`.
 - [ ] **T4.2:** Record & edit <=3-min demo video per `docs/video-script.md`; publish YouTube/Vimeo link.
 - [ ] **T4.3:** Write Devpost write-up, Kiro blog post (for 2,000 credits bonus), and Social Blitz post.
 - [ ] **T5.1:** Final `.kiro/` check (not in `.gitignore`), verify live URL, submit on Devpost morning of **04.12** (Kyiv time).
