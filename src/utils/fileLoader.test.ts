@@ -1,7 +1,9 @@
+import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import {
   MAX_FILES,
   MAX_FILE_BYTES,
+  candidatesFromZip,
   isAcceptedFile,
   loadProjectFiles,
   type CandidateFile,
@@ -55,5 +57,18 @@ describe("loadProjectFiles", () => {
     );
     expect(result.files).toEqual([{ id: "id-1", name: "src/a.js", content: "var a;" }]);
     expect(result.skipped).toBe(1);
+  });
+
+  it("extracts JS/TS files from a zip archive while skipping ignored dirs and non-JS files", async () => {
+    const zip = new JSZip();
+    zip.file("src/app.ts", "export const ok = 1;");
+    zip.file("node_modules/pkg/index.js", "ignored");
+    zip.file("README.md", "ignored");
+    const buffer = await zip.generateAsync({ type: "arraybuffer" });
+
+    const candidates = await candidatesFromZip(buffer);
+    const result = await loadProjectFiles(candidates, () => "zip-1");
+    expect(result.files).toEqual([{ id: "zip-1", name: "src/app.ts", content: "export const ok = 1;" }]);
+    expect(result.skipped).toBe(2);
   });
 });

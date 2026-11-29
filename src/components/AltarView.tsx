@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import type { GrimoireFile } from "../types/grimoire";
 import {
   candidatesFromDrop,
+  expandZipCandidates,
   fromBrowserFile,
   loadProjectFiles,
   type CandidateFile,
@@ -32,6 +33,7 @@ export function AltarView({
   onAnalyze,
 }: AltarViewProps) {
   const folderInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const canAnalyze = files.some((file) => file.content.trim().length > 0);
   const [dragging, setDragging] = useState(false);
   const [loadMessage, setLoadMessage] = useState<string | null>(null);
@@ -58,7 +60,9 @@ export function AltarView({
   const onPickFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(event.target.files ?? []).map(fromBrowserFile);
     event.target.value = "";
-    void loadCandidates(picked);
+    void expandZipCandidates(picked)
+      .then(loadCandidates)
+      .catch(() => setLoadMessage("Could not read the selected files or .zip archive."));
   };
 
   const onDrop = (event: DragEvent<HTMLElement>) => {
@@ -116,13 +120,29 @@ export function AltarView({
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 rounded border border-dashed border-altar bg-slate p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded border border-dashed border-altar bg-slate p-4">
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="rounded border border-violet px-4 py-2 text-sm text-parchment transition hover:bg-violet/20"
+        >
+          Load Files / .zip
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept=".js,.jsx,.ts,.tsx,.zip"
+          onChange={onPickFiles}
+          className="hidden"
+          data-testid="file-zip-input"
+        />
         <button
           type="button"
           onClick={() => folderInputRef.current?.click()}
           className="rounded border border-altar px-4 py-2 text-sm text-parchment transition hover:border-violet hover:text-violet"
         >
-          Load Project Files / Folder
+          Load Folder
         </button>
         <input
           ref={folderInputRef}
@@ -135,7 +155,7 @@ export function AltarView({
           {...FOLDER_INPUT_ATTRS}
         />
         <p className="text-xs text-ash">
-          Or drop files or a folder here. Reads .js, .jsx, .ts and .tsx under 20KB, up to 10 files, locally in your browser.
+          Or drop .zip archives, files, or a folder here. Reads .js, .jsx, .ts and .tsx under 20KB, up to 10 files, locally in your browser.
         </p>
         {loadMessage && (
           <p role="status" className="w-full text-xs text-ember">

@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import type { GrimoireFile } from "../types/grimoire";
 
 export const MAX_FILES = 10;
@@ -50,12 +51,47 @@ export async function loadProjectFiles(
   return { files, skipped: candidates.length - files.length };
 }
 
+/** Extracts accepted JS/TS candidate files from a .zip archive in memory. */
+export async function candidatesFromZip(data: ArrayBuffer): Promise<CandidateFile[]> {
+  const zip = await JSZip.loadAsync(data);
+  const out: CandidateFile[] = [];
+  for (const [entryPath, entry] of Object.entries(zip.files)) {
+    if (entry.dir) continue;
+    const content = await entry.async("string");
+    out.push({
+      path: entryPath.replace(/^\/+/, ""),
+      size: new TextEncoder().encode(content).byteLength,
+      text: async () => content,
+    });
+  }
+  return out;
+}
+
+/** Expands any .zip candidates into their contained JS/TS candidate files. */
+export async function expandZipCandidates(
+  candidates: readonly (CandidateFile & { arrayBuffer?: () => Promise<ArrayBuffer> })[],
+): Promise<CandidateFile[]> {
+  const out: CandidateFile[] = [];
+  for (const candidate of candidates) {
+    if (candidate.path.toLowerCase().endsWith(".zip") && candidate.arrayBuffer) {
+      const nested = await candidatesFromZip(await candidate.arrayBuffer());
+      out.push(...nested);
+    } else {
+      out.push(candidate);
+    }
+  }
+  return out;
+}
+
 /** Wraps a browser File (from an <input>) as a candidate, using webkitRelativePath when set. */
-export function fromBrowserFile(file: File): CandidateFile {
+export function fromBrowserFile(
+  file: File,
+): CandidateFile & { arrayBuffer: () => Promise<ArrayBuffer> } {
   return {
     path: file.webkitRelativePath || file.name,
     size: file.size,
     text: () => file.text(),
+    arrayBuffer: () => file.arrayBuffer(),
   };
 }
 
@@ -75,6 +111,11 @@ async function walkEntry(entry: FsEntry, out: CandidateFile[]): Promise<void> {
   if (out.length >= MAX_FILES * 20) return; // hard stop for huge drops
   if (entry.isFile && entry.file) {
     const file = await new Promise<File>((ok, fail) => entry.file!(ok, fail));
+    if (file.name.toLowerCase().endsWith(".zip")) {
+      const nested = await candidatesFromZip(await file.arrayBuffer());
+      out.push(...nested);
+      return;
+    }
     out.push({
       path: entry.fullPath.replace(/^\/+/, ""),
       size: file.size,
@@ -103,7 +144,7 @@ export async function candidatesFromDrop(dataTransfer: DataTransfer): Promise<Ca
     if (entry) entries.push(entry);
   }
   if (entries.length === 0) {
-    return Array.from(dataTransfer.files).map(fromBrowserFile);
+    return expandZipCandidates(Array.from(dataTransfer.files).map(fromBrowserFile));
   }
   for (const entry of entries) await walkEntry(entry, out);
   return out;
