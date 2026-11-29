@@ -4,6 +4,8 @@ interface HudBarProps {
   vitality: number;
   mode: GrimoireMode;
   onExport?: () => void;
+  muted: boolean;
+  onToggleMute: () => void;
 }
 
 const MODE_LABEL: Record<GrimoireMode, string> = {
@@ -12,7 +14,7 @@ const MODE_LABEL: Record<GrimoireMode, string> = {
 };
 
 /** Persistent top bar: Vitality Score, mode badge, and the .kiro/specs export button. */
-export function HudBar({ vitality, mode, onExport }: HudBarProps) {
+export function HudBar({ vitality, mode, onExport, muted, onToggleMute }: HudBarProps) {
   const vitalityColor =
     vitality >= 100
       ? "text-emerald"
@@ -43,6 +45,15 @@ export function HudBar({ vitality, mode, onExport }: HudBarProps) {
           </span>
           <span className="text-sm text-ash">/ 100</span>
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleMute}
+          aria-pressed={muted}
+          className="rounded border border-altar px-3 py-2 text-sm text-ash transition hover:border-violet hover:text-violet"
+        >
+          {muted ? "Sound: Muted" : "Sound: On"}
+        </button>
 
         <button
           type="button"

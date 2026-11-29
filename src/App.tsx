@@ -9,6 +9,7 @@ import { buildImportEdges } from "./utils/importParser";
 import { validateCurses } from "./utils/curseValidator";
 import { downloadSpecZip } from "./utils/specExporter";
 import { calculateVitality } from "./utils/vitality";
+import { playRitualSound, setRitualSoundMuted } from "./utils/ritualSound";
 
 /** Length of the purification ritual, matching the .ritual-flash animation. */
 const RITUAL_MS = 500;
@@ -65,6 +66,13 @@ export default function App() {
   const [mode, setMode] = useState<GrimoireMode>("demo");
   const [liveError, setLiveError] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [muted, setMuted] = useState(false);
+
+  const toggleMute = () => {
+    const next = !muted;
+    setRitualSoundMuted(next);
+    setMuted(next);
+  };
 
   const vitality = useMemo(() => calculateVitality(curses), [curses]);
   const edges = useMemo(() => buildImportEdges(files), [files]);
@@ -94,6 +102,7 @@ export default function App() {
   }, [purifyingId]);
 
   const summonDemo = () => {
+    playRitualSound("summon");
     setFiles(DEMO_FILES.map((file) => ({ ...file })));
     setCurses([]);
     setSelectedFileId(null);
@@ -159,6 +168,7 @@ export default function App() {
   };
   const exorcise = (curseId: string) => {
     if (purifyingId !== null) return;
+    playRitualSound("exorcise");
     setPurifyingId(curseId);
   };
 
@@ -173,6 +183,8 @@ export default function App() {
         vitality={vitality}
         mode={mode}
         onExport={curses.length > 0 ? exportSpecs : undefined}
+        muted={muted}
+        onToggleMute={toggleMute}
       />
       {liveError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-b border-crimson bg-slate px-6 py-3 text-sm text-crimson">
@@ -226,9 +238,15 @@ export default function App() {
 
           <div className="w-full border-t border-altar lg:w-[28rem] lg:border-l lg:border-t-0 lg:overflow-y-auto">
             {allExorcised && (
-              <p role="status" className="border-b border-altar px-6 py-3 text-sm font-semibold text-emerald">
-                All curses exorcised. The Code Vitality Score is {vitality}.
-              </p>
+              <div
+                role="status"
+                className="resurrected-banner border-b border-emerald bg-slate px-6 py-4 text-center"
+              >
+                <p className="font-grimoire text-lg font-bold text-emerald">
+                  Codebase Resurrected — {vitality}/100 Vitality
+                </p>
+                <p className="text-xs text-ash">All curses exorcised.</p>
+              </div>
             )}
             <ExorcismPanel
               file={selectedFile}

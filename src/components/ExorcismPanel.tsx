@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import type { Curse, CurseType, GrimoireFile, Severity } from "../types/grimoire";
+import { applyExorcisedPatches } from "../utils/purify";
 
 const TYPE_LABEL: Record<CurseType, string> = {
   bug: "Bug",
@@ -62,6 +64,14 @@ export function ExorcismPanel({
   purifyingId,
   onExorcise,
 }: ExorcismPanelProps) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+
+  useEffect(() => {
+    if (copyState === "idle") return;
+    const timer = window.setTimeout(() => setCopyState("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
+
   if (!file) {
     return (
       <aside className="flex flex-col gap-2 p-6">
@@ -74,6 +84,15 @@ export function ExorcismPanel({
   }
 
   const activeCount = curses.filter((curse) => !curse.exorcised).length;
+  const purifiedCount = curses.length - activeCount;
+
+  const copyPurified = () => {
+    const purifiedCode = applyExorcisedPatches(file.content, curses);
+    navigator.clipboard
+      .writeText(purifiedCode)
+      .then(() => setCopyState("copied"))
+      .catch(() => setCopyState("failed"));
+  };
 
   return (
     <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto p-6">
@@ -85,6 +104,26 @@ export function ExorcismPanel({
             ? "No curses in this file."
             : `${activeCount} active of ${curses.length} curse${curses.length === 1 ? "" : "s"}`}
         </p>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={copyPurified}
+          disabled={purifiedCount === 0}
+          className="rounded border border-emerald px-3 py-2 text-sm font-semibold text-emerald transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Copy Purified Code
+        </button>
+        <span role="status" className="text-xs text-ash">
+          {copyState === "copied"
+            ? "Copied to clipboard."
+            : copyState === "failed"
+              ? "Clipboard unavailable."
+              : purifiedCount === 0
+                ? "Exorcise a curse to enable."
+                : `${purifiedCount} patch${purifiedCount === 1 ? "" : "es"} applied.`}
+        </span>
       </div>
 
       <ul className="flex flex-col gap-4">
