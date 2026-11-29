@@ -1,4 +1,14 @@
+import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import type { GrimoireFile } from "../types/grimoire";
+import {
+  candidatesFromDrop,
+  fromBrowserFile,
+  loadProjectFiles,
+  type CandidateFile,
+} from "../utils/fileLoader";
+
+/** webkitdirectory is non-standard, so React's input typings omit it. */
+const FOLDER_INPUT_ATTRS = { webkitdirectory: "" } as Record<string, string>;
 
 interface AltarViewProps {
   files: GrimoireFile[];
@@ -21,7 +31,45 @@ export function AltarView({
   onSummonDemo,
   onAnalyze,
 }: AltarViewProps) {
+  const folderInputRef = useRef<HTMLInputElement>(null);
   const canAnalyze = files.some((file) => file.content.trim().length > 0);
+  const [dragging, setDragging] = useState(false);
+  const [loadMessage, setLoadMessage] = useState<string | null>(null);
+
+  const loadCandidates = async (candidates: CandidateFile[]) => {
+    try {
+      const result = await loadProjectFiles(candidates, createFileId);
+      if (result.files.length === 0) {
+        setLoadMessage(
+          "No .js, .jsx, .ts or .tsx files under 20KB were found (node_modules, dist and .git are ignored).",
+        );
+        return;
+      }
+      onFilesChange([...files, ...result.files]);
+      setLoadMessage(
+        `Loaded ${result.files.length} file${result.files.length === 1 ? "" : "s"} onto the Altar.` +
+          (result.skipped > 0 ? ` Skipped ${result.skipped} (type, size, ignored folder, or 10-file cap).` : ""),
+      );
+    } catch {
+      setLoadMessage("Could not read the selected files.");
+    }
+  };
+
+  const onPickFiles = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files ?? []).map(fromBrowserFile);
+    event.target.value = "";
+    void loadCandidates(picked);
+  };
+
+  const onDrop = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    // Entries must be read synchronously from the event, before the first await.
+    const transfer = event.dataTransfer;
+    void candidatesFromDrop(transfer)
+      .then(loadCandidates)
+      .catch(() => setLoadMessage("Could not read the dropped files."));
+  };
 
   const addFile = () => {
     onFilesChange([
@@ -41,7 +89,17 @@ export function AltarView({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
+    <section
+      className={`mx-auto flex w-full max-w-4xl flex-col gap-6 p-6 ${dragging ? "outline outline-2 outline-dashed outline-violet" : ""}`}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={onDrop}
+    >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-grimoire text-2xl text-parchment">The Altar</h2>
@@ -56,6 +114,34 @@ export function AltarView({
         >
           Summon Demo Code
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4 rounded border border-dashed border-altar bg-slate p-4">
+        <button
+          type="button"
+          onClick={() => folderInputRef.current?.click()}
+          className="rounded border border-altar px-4 py-2 text-sm text-parchment transition hover:border-violet hover:text-violet"
+        >
+          Load Project Files / Folder
+        </button>
+        <input
+          ref={folderInputRef}
+          type="file"
+          multiple
+          accept=".js,.jsx,.ts,.tsx"
+          onChange={onPickFiles}
+          className="hidden"
+          data-testid="folder-input"
+          {...FOLDER_INPUT_ATTRS}
+        />
+        <p className="text-xs text-ash">
+          Or drop files or a folder here. Reads .js, .jsx, .ts and .tsx under 20KB, up to 10 files, locally in your browser.
+        </p>
+        {loadMessage && (
+          <p role="status" className="w-full text-xs text-ember">
+            {loadMessage}
+          </p>
+        )}
       </div>
 
       <ul className="flex flex-col gap-4">

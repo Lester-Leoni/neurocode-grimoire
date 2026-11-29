@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Curse, CurseType, GrimoireFile, Severity } from "../types/grimoire";
 import { applyExorcisedPatches } from "../utils/purify";
+import { ThreatBreakdown } from "./ThreatBreakdown";
 
 const TYPE_LABEL: Record<CurseType, string> = {
   bug: "Bug",
@@ -64,6 +65,7 @@ export function ExorcismPanel({
   purifyingId,
   onExorcise,
 }: ExorcismPanelProps) {
+  const [tab, setTab] = useState<"curses" | "purified">("curses");
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -86,8 +88,9 @@ export function ExorcismPanel({
   const activeCount = curses.filter((curse) => !curse.exorcised).length;
   const purifiedCount = curses.length - activeCount;
 
+  const purifiedCode = applyExorcisedPatches(file.content, curses);
+
   const copyPurified = () => {
-    const purifiedCode = applyExorcisedPatches(file.content, curses);
     navigator.clipboard
       .writeText(purifiedCode)
       .then(() => setCopyState("copied"))
@@ -104,6 +107,11 @@ export function ExorcismPanel({
             ? "No curses in this file."
             : `${activeCount} active of ${curses.length} curse${curses.length === 1 ? "" : "s"}`}
         </p>
+        {curses.length > 0 && (
+          <div className="mt-2">
+            <ThreatBreakdown curses={curses} />
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-3">
@@ -126,7 +134,38 @@ export function ExorcismPanel({
         </span>
       </div>
 
-      <ul className="flex flex-col gap-4">
+      <div role="tablist" aria-label="Exorcism view" className="flex gap-2 border-b border-altar">
+        {(["curses", "purified"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm transition ${tab === id ? "border-violet text-parchment" : "border-transparent text-ash hover:text-parchment"}`}
+          >
+            {id === "curses" ? "Curses" : "Purified File"}
+          </button>
+        ))}
+      </div>
+
+      {tab === "purified" && (
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-ash">
+            {purifiedCount === 0
+              ? "No patches applied yet. Showing the original file."
+              : `Full file with ${purifiedCount} exorcised patch${purifiedCount === 1 ? "" : "es"} applied.`}
+          </span>
+          <pre
+            data-testid="purified-file"
+            className="overflow-x-auto rounded border border-altar bg-void p-3 font-mono text-xs leading-relaxed text-parchment"
+          >
+            {purifiedCode}
+          </pre>
+        </div>
+      )}
+
+      <ul className={`flex flex-col gap-4 ${tab === "curses" ? "" : "hidden"}`}>
         {curses.map((curse) => {
           const purifying = curse.id === purifyingId;
           const purified = curse.exorcised === true;

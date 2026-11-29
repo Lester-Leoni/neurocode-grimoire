@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AltarView } from "./components/AltarView";
 import { ExorcismPanel } from "./components/ExorcismPanel";
+import { ThreatBreakdown } from "./components/ThreatBreakdown";
 import { HauntedGraph } from "./components/HauntedGraph";
 import { HudBar, type GrimoireMode } from "./components/HudBar";
 import { DEMO_CURSES, DEMO_FILES } from "./data/demoFixture";
@@ -257,10 +258,13 @@ export default function App() {
                 <p className="font-grimoire text-lg font-bold text-emerald">
                   Codebase Resurrected — {vitality}/100 Vitality
                 </p>
-                <p className="text-xs text-ash">All curses exorcised.</p>
+                <div className="mt-2 flex justify-center">
+                  <ThreatBreakdown curses={curses} />
+                </div>
               </div>
             )}
             <ExorcismPanel
+              key={selectedFileId ?? "none"}
               file={selectedFile}
               curses={selectedCurses}
               purifyingId={purifyingId}
