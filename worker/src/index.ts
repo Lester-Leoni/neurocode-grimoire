@@ -3,6 +3,7 @@ import { validateCurses } from "../../src/utils/curseValidator";
 interface Env {
   LLM_API_KEY: string;
   LLM_API_URL: string;
+  LLM_MODEL?: string;
   ALLOWED_ORIGIN?: string;
 }
 
@@ -75,6 +76,7 @@ export default {
           Authorization: `Bearer ${env.LLM_API_KEY}`,
         },
         body: JSON.stringify({
+          model: env.LLM_MODEL || "gemini-2.5-flash",
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: `Filename: ${filename}\n\n${content}` },
