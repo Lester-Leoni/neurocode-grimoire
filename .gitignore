@@ -22,3 +22,6 @@ Thumbs.db
 .entire/logs/
 
 # IMPORTANT: .kiro/ MUST NOT be ignored — it is a required Kiroween Devpost artifact!
+
+.dev.vars*
+!.dev.vars.example
