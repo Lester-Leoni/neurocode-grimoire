@@ -15,7 +15,7 @@
 ## Day 3 — Live Worker, `.kiro/specs` Export & Deploy (02.12)
 - [x] **T3.1:** Implement `src/utils/specExporter.ts` (client-side `.zip` containing `.kiro/specs/resurrection/{requirements,design,tasks}.md`).
 - [x] **T3.2:** Implement `worker/src/index.ts` (Cloudflare Worker proxy with strict JSON schema validation + graceful error fallback in UI).
-- [ ] **T3.3:** Deploy frontend to Cloudflare Pages and Worker to Cloudflare Workers; verify live URL.
+- [x] **T3.3:** Deploy frontend to Cloudflare Pages and Worker to Cloudflare Workers; verify live URL.
 
 ## Day 4–5 — Costume Polish, Video, Blog & Submit (03–04.12)
 - [x] **T4.1:** Polish Dark Grimoire costume, copy purified code, Resurrected banner, and Web Audio ritual sound.

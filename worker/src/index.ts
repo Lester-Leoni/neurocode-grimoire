@@ -1,8 +1,19 @@
 import { validateCurses } from "../../src/utils/curseValidator";
 
+interface AiBinding {
+  run(
+    model: string,
+    input: { messages: { role: string; content: string }[]; temperature?: number; max_tokens?: number },
+  ): Promise<{
+    response?: string | unknown[];
+    choices?: { message?: { content?: unknown } }[];
+  }>;
+}
+
 interface Env {
-  LLM_API_KEY: string;
-  LLM_API_URL: string;
+  AI?: AiBinding;
+  LLM_API_KEY?: string;
+  LLM_API_URL?: string;
   LLM_MODEL?: string;
   ALLOWED_ORIGIN?: string;
 }
@@ -44,7 +55,11 @@ export default {
     if (request.method !== "POST") {
       return json({ error: "Method not allowed." }, 405, env);
     }
-    if (!env.LLM_API_KEY || !env.LLM_API_URL) {
+    const apiKey = env.LLM_API_KEY?.trim();
+    const apiUrl = env.LLM_API_URL?.trim();
+    const model = env.LLM_MODEL?.trim() || "gemini-2.5-flash";
+
+    if (!env.AI && (!apiKey || !apiUrl)) {
       return json({ error: "Worker is not configured." }, 500, env);
     }
 
@@ -67,35 +82,69 @@ export default {
       return json({ error: "File is too large to analyze." }, 413, env);
     }
 
-    let llmText: string;
-    try {
-      const llmResponse = await fetch(env.LLM_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${env.LLM_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: env.LLM_MODEL || "gemini-2.5-flash",
+    let llmText: string | null = null;
+
+    if (apiKey && apiUrl) {
+      try {
+        const llmResponse = await fetch(apiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              { role: "user", content: `Filename: ${filename}\n\n${content}` },
+            ],
+            temperature: 0,
+          }),
+        });
+        if (llmResponse.ok) {
+          const data = (await llmResponse.json()) as {
+            choices?: { message?: { content?: unknown } }[];
+          };
+          const message = data.choices?.[0]?.message?.content;
+          if (typeof message === "string") {
+            llmText = message;
+          }
+        }
+      } catch {
+        // Fall through to Cloudflare Workers AI if configured.
+      }
+    }
+
+    if (llmText === null && env.AI) {
+      try {
+        const aiResult = await env.AI.run("@cf/qwen/qwen2.5-coder-32b-instruct", {
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: `Filename: ${filename}\n\n${content}` },
           ],
           temperature: 0,
-        }),
-      });
-      if (!llmResponse.ok) {
-        return json({ error: `LLM provider returned ${llmResponse.status}.` }, 502, env);
+          max_tokens: 1500,
+        });
+        if (Array.isArray(aiResult?.response)) {
+          const curses = validateCurses(aiResult.response, fileId);
+          return json({ curses }, 200, env);
+        }
+        const aiMessage =
+          typeof aiResult?.response === "string"
+            ? aiResult.response
+            : aiResult?.choices?.[0]?.message?.content;
+        if (typeof aiMessage === "string") {
+          llmText = aiMessage;
+        } else {
+          return json({ error: `Unexpected AI response: ${JSON.stringify(aiResult).slice(0, 200)}` }, 502, env);
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "unknown";
+        return json({ error: `Workers AI analysis failed: ${msg}` }, 502, env);
       }
-      const data = (await llmResponse.json()) as {
-        choices?: { message?: { content?: unknown } }[];
-      };
-      const message = data.choices?.[0]?.message?.content;
-      if (typeof message !== "string") {
-        return json({ error: "LLM response had no message content." }, 502, env);
-      }
-      llmText = message;
-    } catch {
+    }
+
+    if (llmText === null) {
       return json({ error: "Could not reach the LLM provider." }, 502, env);
     }
 

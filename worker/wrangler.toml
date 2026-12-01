@@ -2,5 +2,8 @@ name = "neurocode-grimoire-worker"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
-# Secrets LLM_API_KEY and LLM_API_URL: `wrangler secret put <NAME>`,
-# or worker/.dev.vars locally (gitignored, never committed).
+[ai]
+binding = "AI"
+
+# Optional external override secrets: LLM_API_KEY, LLM_API_URL, LLM_MODEL.
+# When omitted or unavailable, the Worker uses Cloudflare Workers AI (env.AI).
