@@ -24,14 +24,20 @@ const SYSTEM_PROMPT = `You are a legacy JS/TS code auditor. Analyze the given fi
 {"type":"bug"|"vulnerability"|"dead_code"|"antipattern","severity":1|2|3|4|5,"title":string,"explanation":string,"patch":{"before":string,"after":string}}
 Return [] if the file is clean. Report at most 5 curses.`;
 
+function corsHeaders(env: Env): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN ?? "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  };
+}
+
 function json(body: unknown, status: number, env: Env): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN ?? "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      ...corsHeaders(env),
     },
   });
 }
@@ -48,7 +54,9 @@ function parseModelJson(text: string): unknown {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (request.method === "OPTIONS") return json(null, 204, env);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(env) });
+    }
     if (url.pathname !== "/api/analyze") {
       return json({ error: "Not found." }, 404, env);
     }
