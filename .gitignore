@@ -16,6 +16,7 @@ desktop.ini
 .DS_Store
 Thumbs.db
 *.log
+*.mp4
 
 # Entire local settings
 .entire/settings.local.json
