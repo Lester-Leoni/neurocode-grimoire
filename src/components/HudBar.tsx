@@ -79,7 +79,8 @@ export function HudBar({
           type="button"
           onClick={onExport}
           disabled={!onExport}
-          className="rounded border border-altar px-4 py-2 text-sm text-parchment transition hover:border-violet hover:text-violet disabled:cursor-not-allowed disabled:opacity-40"
+          title={!onExport ? "Run an analysis first to export .kiro/specs" : "Download resurrection-specs.zip"}
+          className="rounded border border-altar px-4 py-2 text-sm text-parchment transition hover:border-violet hover:text-violet disabled:cursor-not-allowed disabled:text-ash disabled:opacity-30 disabled:hover:border-altar disabled:hover:text-ash"
         >
           Export .kiro/specs (.zip)
         </button>

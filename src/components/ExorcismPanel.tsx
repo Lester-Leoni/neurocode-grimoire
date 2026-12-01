@@ -45,10 +45,10 @@ function DiffBlock({
     <div className="flex flex-col gap-1">
       <span className="text-xs uppercase tracking-wide text-ash">{label}</span>
       <pre
-        className={`overflow-x-auto rounded border border-altar bg-void p-3 font-mono text-xs leading-relaxed ${tone} ${struck ? "line-through opacity-60" : ""}`}
+        className={`rounded border border-altar bg-void p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words ${tone} ${struck ? "line-through opacity-60" : ""}`}
       >
         {lines.map((line, index) => (
-          <div key={index} className="whitespace-pre">
+          <div key={index} className="whitespace-pre-wrap break-words">
             <span className="select-none">{sign} </span>
             {line}
           </div>
@@ -158,7 +158,7 @@ export function ExorcismPanel({
           </span>
           <pre
             data-testid="purified-file"
-            className="overflow-x-auto rounded border border-altar bg-void p-3 font-mono text-xs leading-relaxed text-parchment"
+            className="whitespace-pre-wrap break-words rounded border border-altar bg-void p-3 font-mono text-xs leading-relaxed text-parchment"
           >
             {purifiedCode}
           </pre>
@@ -174,7 +174,7 @@ export function ExorcismPanel({
           return (
             <li
               key={curse.id}
-              className={`flex flex-col gap-3 rounded border border-altar bg-slate p-4 ${purifying ? "ritual-flash" : ""} ${purified ? "opacity-60" : ""}`}
+              className={`flex flex-col gap-3 rounded border bg-slate p-4 transition-opacity ${purifying ? "ritual-flash" : ""} ${purified ? "border-emerald/40 opacity-55" : "border-altar"}`}
             >
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded border border-violet px-2 py-0.5 uppercase tracking-wide text-violet">
@@ -183,6 +183,11 @@ export function ExorcismPanel({
                 <span className={`font-semibold ${severityClass(curse.severity)}`}>
                   Severity {curse.severity} / 5
                 </span>
+                {purified && (
+                  <span className="ml-auto rounded border border-emerald/50 px-2 py-0.5 font-semibold text-emerald">
+                    Purified ✓
+                  </span>
+                )}
               </div>
 
               <h3 className="text-base font-semibold text-parchment">
