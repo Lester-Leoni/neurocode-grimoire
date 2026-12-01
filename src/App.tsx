@@ -16,7 +16,10 @@ import { playRitualSound, setRitualSoundMuted } from "./utils/ritualSound";
 const RITUAL_MS = 500;
 
 /** Worker endpoint; override with VITE_WORKER_URL when the Worker is on another origin. */
-const RAW_WORKER_URL = (import.meta.env.VITE_WORKER_URL ?? "").trim().replace(/\/+$/, "");
+const DEFAULT_WORKER_URL = "https://neurocode-grimoire-worker.gozz-yanus.workers.dev";
+const RAW_WORKER_URL = (import.meta.env.VITE_WORKER_URL ?? DEFAULT_WORKER_URL)
+  .trim()
+  .replace(/\/+$/, "");
 const ANALYZE_URL = RAW_WORKER_URL.endsWith("/api/analyze")
   ? RAW_WORKER_URL
   : `${RAW_WORKER_URL}/api/analyze`;
